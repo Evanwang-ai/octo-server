@@ -147,7 +147,8 @@ func (d *DB) queryMembers(spaceId string, loginUID string, page uint64, limit ui
 	var models []*MemberDetailModel
 	_, err := d.session.SelectBySql(`
 		SELECT sm.*, IFNULL(u.name,'') as name,
-			CASE WHEN r.robot_id IS NOT NULL AND r.status=1 THEN 1 ELSE 0 END as robot
+			CASE WHEN r.robot_id IS NOT NULL AND r.status=1 THEN 1 ELSE 0 END as robot,
+			IFNULL(r.creator_uid,'') as owner_uid
 		FROM space_member sm
 		LEFT JOIN user u ON u.uid=sm.uid
 		LEFT JOIN robot r ON r.robot_id=sm.uid

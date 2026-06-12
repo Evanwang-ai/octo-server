@@ -627,6 +627,7 @@ func (s *Space) listMembers(c *wkhttp.Context) {
 			Name:      m.Name,
 			Role:      m.Role,
 			Robot:     m.Robot,
+			OwnerUID:  m.OwnerUID,
 			CreatedAt: m.CreatedAt.String(),
 		})
 	}

@@ -171,6 +171,7 @@ type memberResp struct {
 	Name      string `json:"name"`
 	Role      int    `json:"role"`
 	Robot     int    `json:"robot"`
+	OwnerUID  string `json:"owner_uid,omitempty"` // 机器人归属人;客户端据此显示「你创建的」并放开名片编辑
 	CreatedAt string `json:"created_at"`
 }
 
@@ -234,8 +235,9 @@ type spaceInviteListResp struct {
 // MemberDetailModel 带用户名的成员详情
 type MemberDetailModel struct {
 	MemberModel
-	Name  string // 用户名称
-	Robot int    // 是否机器人 1=是 0=否
+	Name     string // 用户名称
+	Robot    int    // 是否机器人 1=是 0=否
+	OwnerUID string `db:"owner_uid"` // 机器人的归属人(robot.creator_uid),非机器人为空
 }
 
 // SpaceDetailModel 带成员数和角色的空间详情（MaxUsers 从 SpaceModel 继承）
