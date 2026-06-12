@@ -203,6 +203,14 @@ func (ba *BotAPI) Route(r *wkhttp.WKHttp) {
 	// register endpoint (token needed but not via authBot group — handled inline)
 	r.POST("/v1/bot/register", ba.register)
 
+	// Internal service-to-service endpoints (X-Internal-Token, fail-closed).
+	// See internal_send.go.
+	internal := r.Group("/v1/internal/bot", ba.internalAuthMiddleware())
+	{
+		internal.POST("/sendMessage", ba.internalSendMessage)
+		internal.GET("/groups", ba.internalBotGroups)
+	}
+
 	// Bot API endpoints (unified auth middleware)
 	botAPI := r.Group("/v1/bot", ba.authBot())
 	{
