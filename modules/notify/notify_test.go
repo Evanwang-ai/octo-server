@@ -113,3 +113,45 @@ func TestBatchNotifyResp_HasErrors(t *testing.T) {
 		t.Error("second result should have error")
 	}
 }
+
+// === verify: uid casing canonicalization ===
+
+func TestMemberCache_VerifyCanonicalizesCasing(t *testing.T) {
+	mc := newMemberCache()
+	mc.entries["s1"] = &memberCacheEntry{
+		uids:     map[string]bool{"27A8InGz_bot": true, "admin": true},
+		canon:    map[string]string{"27a8ingz_bot": "27A8InGz_bot", "admin": "admin"},
+		expireAt: time.Now().Add(time.Minute),
+	}
+
+	members, filtered, err := mc.verify(nil, "s1", []string{"27a8ingz_bot", "ADMIN", "ghost"})
+	if err != nil {
+		t.Fatalf("verify: %v", err)
+	}
+	if len(members) != 2 || members[0] != "27A8InGz_bot" || members[1] != "admin" {
+		t.Errorf("expected canonical [27A8InGz_bot admin], got %v", members)
+	}
+	if filtered["ghost"] != "not_space_member" {
+		t.Errorf("ghost should be filtered, got %v", filtered)
+	}
+}
+
+func TestMemberCache_VerifyMergesCasingDuplicates(t *testing.T) {
+	mc := newMemberCache()
+	mc.entries["s1"] = &memberCacheEntry{
+		uids:     map[string]bool{"Bot_A": true},
+		canon:    map[string]string{"bot_a": "Bot_A"},
+		expireAt: time.Now().Add(time.Minute),
+	}
+
+	members, filtered, err := mc.verify(nil, "s1", []string{"bot_a", "BOT_A", "Bot_A"})
+	if err != nil {
+		t.Fatalf("verify: %v", err)
+	}
+	if len(members) != 1 || members[0] != "Bot_A" {
+		t.Errorf("expected single canonical [Bot_A], got %v", members)
+	}
+	if len(filtered) != 0 {
+		t.Errorf("nothing should be filtered, got %v", filtered)
+	}
+}
